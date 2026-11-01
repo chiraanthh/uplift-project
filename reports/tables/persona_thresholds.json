@@ -1,0 +1,13 @@
+{
+  "uplift_median_nonneg": 0.0510662322970864,
+  "baseline_median": 0.10651315866283115,
+  "n": 8539,
+  "shares": {
+    "Persuadable": 0.21805832064644573,
+    "Persuadable (high base)": 0.27977514931490804,
+    "Sure thing": 0.21583323574189014,
+    "Lost cause": 0.2818831244876449,
+    "Sleeping dog": 0.004450169809111137
+  },
+  "spearman_uplift_baseline": 0.14771887522607172
+}

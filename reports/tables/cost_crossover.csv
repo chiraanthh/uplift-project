@@ -1,0 +1,5 @@
+dataset,rank_outcome,grid_min,grid_max,n_seeds,crossover_cost_mean_curve,ahead_window_end,ahead_share_of_window,peak_advantage_mean,peak_advantage_cost,splits_ahead_at_peak,crossover_vs_blanket_only,crossover_vs_naive_only,per_seed_crossover_median,per_seed_crossover_p10,per_seed_crossover_p90,seeds_with_crossover,primary
+hillstrom_a,visit,1.0,50.0,30,41.0,46.0,1.0,3848.900916739456,43.0,16,38.0,41.0,35.5,7.0,46.0,26,True
+hillstrom_b,visit,1.0,50.0,30,10.0,45.0,1.0,50369.35899086789,26.0,29,10.0,9.0,9.0,1.9000000000000004,14.0,30,True
+criteo,visit,0.05,2.0,5,,,,-5437.573969514226,0.05,2,0.1,,0.05,0.05,1.4500000000000002,3,True
+criteo,conversion,0.05,2.0,5,0.35,0.35,1.0,2129.4033003652585,0.35,4,0.1,0.35,0.25,0.07,0.7500000000000001,5,False

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+data/raw/
+data/processed/
+models/
+logs/*
+# evidence cited in the README: run times + the pre-registration hash
+!logs/runs.csv
+!logs/preregistration.sha256
+*.tmp
+*.part

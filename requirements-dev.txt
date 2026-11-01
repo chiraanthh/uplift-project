@@ -1,0 +1,5 @@
+# Development / QA only (not needed to run the pipeline or the app). Runtime pins: requirements.txt
+#   pip install -r requirements.txt -r requirements-dev.txt
+# Browser QA + demo screenshots (tests/browser_qa.py). Uses an installed Chromium:
+#   either `python -m playwright install chromium`, or pass --browser <path to a Chromium-based browser>.
+playwright==1.58.0

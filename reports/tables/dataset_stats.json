@@ -1,0 +1,67 @@
+{
+  "hillstrom_a": {
+    "rows": 42613,
+    "columns": 12,
+    "treatment_share": 0.5000117335085538,
+    "outcomes": {
+      "visit": {
+        "overall": 0.14446295731349587,
+        "treated": 0.18275684047496127,
+        "control": 0.10616727682343002
+      },
+      "conversion": {
+        "overall": 0.009128669654800178,
+        "treated": 0.01253109306800582,
+        "control": 0.005726086548390125
+      },
+      "spend": {
+        "overall": 1.0377119779586792,
+        "treated": 1.4226164817810059,
+        "control": 0.6527893543243408
+      }
+    }
+  },
+  "hillstrom_b": {
+    "rows": 42693,
+    "columns": 12,
+    "treatment_share": 0.5009486332654065,
+    "outcomes": {
+      "visit": {
+        "overall": 0.12882673974656267,
+        "treated": 0.151400383410483,
+        "control": 0.10616727682343002
+      },
+      "conversion": {
+        "overall": 0.007284566556578362,
+        "treated": 0.008837144059475383,
+        "control": 0.005726086548390125
+      },
+      "spend": {
+        "overall": 0.865398108959198,
+        "treated": 1.07720148563385,
+        "control": 0.6527893543243408
+      }
+    }
+  },
+  "criteo": {
+    "rows": 4195302,
+    "columns": 16,
+    "treatment_share": 0.8502853906584079,
+    "outcomes": {
+      "visit": {
+        "overall": 0.046921294343053255,
+        "treated": 0.048444944556016424,
+        "control": 0.03826791360583858
+      },
+      "conversion": {
+        "overall": 0.002876550961051195,
+        "treated": 0.0030460831508374625,
+        "control": 0.0019137141019395063
+      }
+    },
+    "exposure_rate": {
+      "treated": 0.03597130974286864,
+      "control": 0.0
+    }
+  }
+}

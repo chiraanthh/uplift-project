@@ -1,0 +1,39 @@
+{
+  "shape": [
+    42613,
+    12
+  ],
+  "dtypes": {
+    "recency": "int16",
+    "history_segment": "category",
+    "history": "float32",
+    "mens": "int8",
+    "womens": "int8",
+    "zip_code": "category",
+    "newbie": "int8",
+    "channel": "category",
+    "visit": "int8",
+    "conversion": "int8",
+    "spend": "float32",
+    "treatment": "int8"
+  },
+  "missing_per_column": {
+    "recency": 0,
+    "history_segment": 0,
+    "history": 0,
+    "mens": 0,
+    "womens": 0,
+    "zip_code": 0,
+    "newbie": 0,
+    "channel": 0,
+    "visit": 0,
+    "conversion": 0,
+    "spend": 0,
+    "treatment": 0
+  },
+  "duplicate_rows": 4349,
+  "group_sizes": {
+    "Treated": 21307,
+    "Control": 21306
+  }
+}

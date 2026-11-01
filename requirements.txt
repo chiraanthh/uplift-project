@@ -1,0 +1,25 @@
+# Exact versions verified on macOS arm64 (Apple Silicon), Python 3.11.15, 2026-10-29 (Phases 0-7).
+# LightGBM needs OpenMP on macOS:  brew install libomp
+# Full transitive lock: requirements-lock.txt
+
+joblib==1.6.0
+lightgbm==4.7.0
+matplotlib==3.11.2
+numpy==2.4.6
+pandas==3.1.0
+plotly==7.1.0
+psutil==7.2.2
+pyarrow==26.0.0
+scikit-learn==1.9.1
+scipy==1.17.1           # corrected t-test, Holm, Cochran's Q
+shap==0.51.0            # Phase 7 explanations (TreeExplainer on the uplift surrogate)
+scikit-uplift==0.5.1
+econml==0.17.0          # Phase 4 causal forest (CausalForestDML)
+streamlit==1.66.1
+
+# notebooks + tests
+ipykernel==7.4.0
+nbconvert==7.17.2
+nbformat==5.11.1
+pytest==9.2.0
+jupyterlab==4.6.4
