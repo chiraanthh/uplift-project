@@ -30,6 +30,32 @@ def _tables(key: str, outcome: str, master_file: str, vs_file: str, n_seeds: int
     st.caption("CT = class transformation.")
 
 
+def _calibration() -> None:
+    """Read-only: predicted vs measured uplift on held-out rows (api.calibration), as used by the product planner."""
+    import json
+    st.subheader("Calibration: is the S-learner's predicted uplift what was measured? (Hillstrom B, visit)")
+    t = load_table("uplift_calibration.csv")
+    s = json.loads((config.TABLES_DIR / "uplift_calibration_summary.json").read_text())
+    bins, pooled, curve = t[t.kind == "bin"], t[t.kind == "pooled"], t[t.kind == "curve"]
+    fig = go.Figure()
+    fig.add_scatter(x=bins.pred * 100, y=bins.measured * 100, mode="markers", name="one decile of one split",
+                    marker={"size": 5, "color": COLORS["random"], "opacity": 0.45})
+    fig.add_scatter(x=pooled.pred * 100, y=pooled.measured * 100, mode="markers", name="decile mean over splits",
+                    marker={"size": 10, "color": COLORS["naive"]})
+    fig.add_scatter(x=curve.pred * 100, y=curve.measured * 100, mode="lines", name="isotonic map (product planner)",
+                    line={"color": COLORS["slearner"], "width": 2})
+    lo, hi = float(min(bins.pred.min(), bins.measured.min()) * 100), float(max(bins.pred.max(), bins.measured.max()) * 100)
+    fig.add_scatter(x=[lo, hi], y=[lo, hi], mode="lines", name="perfect calibration", line={"color": "black", "width": 1})
+    fig.update_layout(title=f"Predicted vs measured uplift, {s['n_seeds']} splits × {s['n_bins']} deciles (test rows)",
+                      xaxis_title="Predicted uplift (pp, decile mean)", yaxis_title="Measured uplift: treated − control (pp)",
+                      legend_title="Points", height=480)
+    st.plotly_chart(fig)
+    st.caption(f"Weighted fit: measured = {s['slope']:.2f} × predicted {s['intercept'] * 100:+.2f} pp (per-split slopes "
+               f"p10–p90 {s['per_seed_slope_p10']:.2f}–{s['per_seed_slope_p90']:.2f}). Mean predicted "
+               f"{s['mean_predicted'] * 100:.2f} pp vs measured {s['mean_measured'] * 100:.2f} pp: the model "
+               f"{s['verdict']}. {s['note']}")
+
+
 def render(key: str) -> None:
     spec = config.DATASETS[key]
     st.header(f"Model comparison: {ds_label(key)}")
@@ -72,6 +98,9 @@ def render(key: str) -> None:
                "consistent direction, not proven. ⚪ noise = CI includes 0. CI = Nadeau–Bengio corrected resampled "
                "t-interval over overlapping splits. Random is a baseline outside the Holm family. Bands above = "
                "seed-42 test noise only.")
+
+    if key == "hillstrom_b" and (config.TABLES_DIR / "uplift_calibration.csv").exists():
+        _calibration()
 
     st.subheader("Rank overlap: does the uplift model pick different customers than naive?")
     ov = load_table("overlap.csv")

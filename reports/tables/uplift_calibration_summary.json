@@ -1,0 +1,20 @@
+{
+  "dataset": "hillstrom_b",
+  "outcome": "visit",
+  "model": "slearner",
+  "n_seeds": 30,
+  "n_bins": 10,
+  "slope": 0.9960658565940702,
+  "intercept": 0.0035806232640843852,
+  "per_seed_slope_median": 1.0220396545219006,
+  "per_seed_slope_p10": 0.718811423531312,
+  "per_seed_slope_p90": 1.381998019417265,
+  "mean_predicted": 0.04201843300794166,
+  "mean_measured": 0.04543374973088035,
+  "top_decile_predicted": 0.08698988974403012,
+  "top_decile_measured": 0.08226640053181403,
+  "bottom_decile_predicted": 0.0008282347582776498,
+  "bottom_decile_measured": 0.012119194896541235,
+  "verdict": "understates the average uplift by 0.34 pp; slope 1.00 (spread between customers about right)",
+  "note": "Map learned on single-seed predictions on each seed's own test rows; applied to the 30-model mean."
+}

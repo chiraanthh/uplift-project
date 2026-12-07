@@ -65,6 +65,7 @@ Run every command from the project folder with the venv active. Measured runtime
 | 10 | `python -m src.report` | Regenerates `reports/phase5_summary.md`, **the README's §5** and the §2 runtimes between the AUTO markers |
 | 11 | `python -m pytest -q` | Full test suite, including the app pages |
 | 12 | `streamlit run app/streamlit_app.py` | App at http://localhost:8501 |
+| 13 | `scripts/dev.sh` | Product UI + API + Streamlit together (see §2c) |
 
 (`{47..71}` is shell brace expansion. In zsh and bash it expands to 47 48 … 71.)
 
@@ -116,6 +117,9 @@ Demo backups (screenshots of every route) are in `reports/screenshots/`.
 ## 2b. QA
 
 - `python -m pytest -q`: unit tests plus headless app tests (`streamlit.testing.AppTest`): every route, `/story?step=1..5`, Next/Back, the story numbers checked against the tables, the persona pages, and the planner.
+  - `tests/test_api.py` (product API): `/meta` against the tables, OpenAPI completeness and freshness of `web/openapi.json`, CORS, each seed member reproducing its saved predictions (1e-6), the ensemble being their mean, calibration (monotone map, reproducible fit, bins = treated − control), KPIs valued with calibrated uplift, the ₹5 / ₹26 recommendations on the demo customers, lazy reasons (`/score` top 500 + `POST /reasons`), reasons equal to SHAP on the surrogate, local Swagger assets, row-level validation, 413 size limits, `/plan` arithmetic, the parity fixtures being current and `POST /plan` reproducing them. Skipped when the models are absent.
+  - `tests/test_app.py` also checks that the Streamlit persona pages and the API give the same customer the same label and calibrated uplift.
+- `web/`: `npm test` (vitest: `lib/plan.ts` equals `api/planning.py` on every fixture, tolerance 1e-9) and `npx playwright test` (e2e: sample → budget → KPIs change → CSV row count, measured card at ₹5 and ₹26; bad CSV; lazy reasons beyond the top 500; `/customer`; API-down banner; offline (no non-localhost request); 50,000-row upload and slider latency; screenshots).
 - Browser QA against the running app: `pip install -r requirements-dev.txt` (Playwright, QA only; `requirements.txt` stays runtime-only), then `python tests/browser_qa.py`. It does four things:
   - loads every route by URL in headless Chromium and fails on any exception box;
   - hovers a tooltip on `/story`;
@@ -123,6 +127,70 @@ Demo backups (screenshots of every route) are in `reports/screenshots/`.
   - saves full-page screenshots to `reports/screenshots/` (demo backups).
 
   It needs a Chromium build: `python -m playwright install chromium`, or `--browser <path>` to any Chromium-based browser.
+
+## 2c. Product UI
+
+A second, separate front end for the *use case*: an Indian retailer plans an e-mail campaign. The Streamlit app (§2a) stays the statistics/evidence app; its persona pages now score through the same module as the API (below), and the analyst comparison page shows the calibration plot.
+
+```
+ browser :3000                     FastAPI :8000                            files
+┌──────────────────────┐   JSON   ┌────────────────────────────────┐       ┌───────────────────────────────────┐
+│ web/  Next.js        │ ───────► │ api/  (same .venv)             │ ◄──── │ models/s42..s71/hillstrom_b/      │
+│  /  /plan /customer  │ ◄─────── │  /health /meta /sample         │       │   visit/slearner, naive, encoder  │
+│  /about              │          │  /template.csv /score          │       │ models/explain/ surrogate         │
+│ lib/plan.ts (slider  │          │  /score/csv /reasons /plan     │       │ reports/tables/uplift_calibration │
+│ maths, parity-tested)│          │  /docs (Swagger, local assets) │       │   + evidence tables               │
+└──────────┬───────────┘          │ api/scoring.py ◄───────────────┼──┐    └───────────────────────────────────┘
+           │ "See the evidence"   └────────────────────────────────┘  │ one scoring source
+           ▼                                                          │
+ Streamlit :8501 (app/) ─ persona pages ──────────────────────────────┘
+```
+
+**Run:** `scripts/dev.sh` starts all three (`--prod` = `next build` + `next start`); Ctrl-C stops all of them. First time: `pip install -r requirements.txt` (adds FastAPI, Pydantic, Uvicorn, python-multipart) and Node ≥ 20 (`brew install node`); the script runs `npm ci` in `web/` if `node_modules` is missing. Needs the models: either the pipeline (§2) or the bundle (§2d).
+
+| port | app | routes |
+|---|---|---|
+| 3000 | product UI (`web/`) | `/` landing · `/plan` upload or demo customers → budget, cost and value controls → KPIs (model estimates), **measured held-out card**, profit-vs-budget chart, persona bars, ranked table with reasons, e-mail-list CSV · `/customer` one-customer form with live score, persona, gauge and reasons · `/about` how it works, calibration, 30-seed evidence, honest limits |
+| 8000 | API (`api/`) | `GET /health` · `GET /meta` · `GET /template.csv` · `GET /sample?n=` · `POST /score` (≤ 50,000 rows) · `POST /score/csv` (≤ 10 MB) · `POST /reasons` (≤ 500) · `POST /plan` · Swagger UI at `/docs` |
+| 8501 | evidence (`app/`) | §2a |
+
+**Model scope:** Hillstrom B (womens e-mail), outcome visit. `api/scoring.py` is the one scoring source (API and Streamlit persona pages): raw score = mean S-learner uplift of the 30 pre-registered seed models (spread = std across them); **calibrated** uplift = the raw score through the isotonic map from `python -m api.calibration`; baseline = mean P(visit | no e-mail); naive = mean of the 30 naive models; persona = `persona_label(calibrated uplift, baseline)` with `persona_thresholds.json`; reasons = per-customer SHAP of the existing seed-42 surrogate. Criteo is excluded (anonymised features). Every number the UI shows comes from the API or `reports/tables/`.
+
+**Calibration** (`python -m api.calibration` → `reports/tables/uplift_calibration.csv`, `uplift_calibration_summary.json`, `reports/figures/uplift_calibration_hillstrom_b.png`): for each of the 30 seeds, the seed's own test rows are cut into predicted-uplift deciles and the decile's uplift is *measured* as treated − control visit rate; an isotonic map predicted → measured is fitted on the pooled 300 points. Customers are ranked by the raw score (the map never reverses the order) and every KPI is valued with the calibrated uplift.
+
+**Read these numbers carefully:**
+- KPIs and the profit curve are model estimates (calibrated). The naive ranking is never valued with the model: it appears only in the "Measured on the held-out experiment" card, which reads `cost_curve_by_seed.csv` (mean test profit of e-mailing everyone, the naive plan and the best uplift plan, budgets chosen on validation) at the chosen cost ÷ value, plus the 30-seed Qini verdict.
+- The calibration map was learned on single-seed scores on held-out rows and is applied to the 30-model mean; the same test rows also produced the evidence tables.
+- The surrogate imitates the seed-42 model (R² ≈ 1.0) but only approximates the 30-model mean (R² ≈ 0.86, served in `/meta`): reasons are approximate. `/score` returns reasons for the best-ranked 500 customers; the table fetches the rest on expand (`POST /reasons`).
+- Demo customers come from the seed-42 test split; most of the other 29 models trained on them (the UI says so).
+- 50,000 customers: measured upload time, response size and slider latency are in `reports/product_perf.json` (written by `web/tests/e2e/perf.spec.ts`).
+
+**Develop / test the web app** (in `web/`): `npm run gen:api` (OpenAPI → `lib/api-types.ts`), `npm run gen:fixtures` (Python plan fixtures), `npm test` (vitest parity), `npm run typecheck`, `npx playwright test` (e2e incl. offline and 50k-row perf, plus screenshots into `reports/screenshots/web/`; reuses running servers or starts the API and a production build; uses the Chromium already cached by Python Playwright, override with `PW_CHROMIUM`).
+
+**Offline:** the production build self-hosts its font (`next/font`, downloaded at build time) and the API serves Swagger UI from `api/static/swagger/` (swagger-ui-dist, see `VERSION.txt`). `web/tests/e2e/offline.spec.ts` blocks every non-localhost request and fails if any page tries one. Building `web/` needs the internet once (npm packages, the font file).
+
+## 2d. Run the product without retraining
+
+The product needs only the Hillstrom B models, not the 3-hour pipeline. `scripts/package_models.sh` bundles exactly what the API reads (30 S-learners, 30 naive models, their encoders, the surrogate, `hillstrom_b.parquet` and its 30 split files, the calibration and evidence tables, plus a per-file sha256 manifest) into `dist/uplift-models-v1.tar.gz` and writes its checksum to `scripts/uplift-models-v1.sha256`.
+
+```bash
+git clone https://github.com/chiraanthh/uplift-project.git && cd uplift-project
+/opt/homebrew/bin/python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+scripts/fetch_models.sh          # downloads the release asset, checks sha256 + manifest, extracts in place
+scripts/dev.sh                   # http://localhost:3000
+```
+
+**While the repository is private**, plain `git clone` and the anonymous release download both fail (they need authentication). Use the GitHub CLI instead:
+
+```bash
+gh repo clone chiraanthh/uplift-project && cd uplift-project
+gh release download models-v1 -p uplift-models-v1.tar.gz        # after the release exists
+MODELS_URL=./uplift-models-v1.tar.gz scripts/fetch_models.sh
+```
+
+The archive is not byte-reproducible (tar/gzip record times): re-running `package_models.sh` gives a new sha256 and rewrites `scripts/uplift-models-v1.sha256`. Commit the checksum file that matches the asset you upload.
+
+`fetch_models.sh` downloads from `MODELS_URL` (default: the `models-v1` GitHub release of this repo, which has to be created and the `.tar.gz` attached to it) or copies a local file (`MODELS_URL=/path/to/uplift-models-v1.tar.gz`). It refuses a download whose checksum differs from `scripts/uplift-models-v1.sha256` and never overwrites existing files without `--force`. The bundle serves the product (API + web) and the Streamlit persona pages; the other Streamlit pages need the full pipeline outputs.
 
 ## 3. Project layout
 
@@ -144,9 +212,19 @@ src/explain.py     SHAP surrogates, forest importance, segment uplift, persona r
 app/streamlit_app.py   st.navigation router (routes listed in §2a)
 app/routes/           one file per route (landing, story, story_persona, glossary, analyst_*)
 app/components/       shared loaders, story numbers, charts, plain-language text
-app/views/            analyst page logic (unchanged)
+app/views/            analyst page logic (persona now scores via api/scoring.py; comparison adds the calibration plot)
+api/main.py        FastAPI app (endpoints, CORS for localhost:3000, size limits)
+api/scoring.py     the one scoring source (30-seed mean, calibration, persona, reasons) for API + Streamlit
+api/calibration.py predicted vs measured uplift on held-out rows, isotonic map (python -m api.calibration)
+api/engine.py      columnar /score, sample pool, /meta from the tables
+api/validation.py  row-level CSV/JSON validation
+api/planning.py    plan arithmetic (reference for web/lib/plan.ts)
+api/export.py      writes web/openapi.json and the plan parity fixtures
+web/               Next.js product UI (app/ routes, components/, lib/plan.ts, tests/ vitest + e2e)
+scripts/dev.sh     starts API :8000, web :3000, Streamlit :8501
+scripts/package_models.sh, fetch_models.sh   model bundle for running the product without retraining
 notebooks/01..05   import + display only
-tests/             metrics, phase 5, phase 6/8, app (+ browser_qa.py: live-server browser QA)
+tests/             metrics, phase 5, phase 6/8, app, api (+ browser_qa.py: live-server browser QA)
 ```
 
 ## 4. Key design decisions
@@ -374,6 +452,10 @@ Measured compute in `logs/runs.csv`: 2.9 h in total, highest peak RAM 6.7 GB.
   - a Jupyter kernel at `~/Library/Jupyter/kernels/uplift-project`;
   - `pip cache purge`;
   - a temporary `/tmp` venv for the clean-install test, deleted afterwards.
+  - `npm cache clean --force` (Product UI build, with approval: free disk had dropped below the 2 GB guard);
+  - the npm packages for `web/` live in `web/node_modules` (ignored by git).
+- **Streamlit persona pages** (`app/views/persona.py`, `app/routes/story_persona.py`) now score through `api/scoring.py` (30-seed mean + calibration) instead of the seed-42 `src.explain.score_customers`, so both apps give the same label; the analyst comparison page gained a read-only calibration plot. `src/` is unchanged.
+- **Product UI reasons:** `api/scoring.py` takes the top 3 per-customer SHAP values with a vectorised version of `src.explain.reason_items` (a pandas loop would add ~20 s on 50,000 rows); `tests/test_api.py` checks it equals `reason_items` on SHAP from `shap.TreeExplainer`.
 
 ## 9. Flags
 

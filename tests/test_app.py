@@ -109,7 +109,7 @@ def test_persona_returns_label_and_three_reasons():
     labels = {"Persuadable", "Persuadable (high base)", "Sleeping dog", "Sure thing", "Lost cause"}
     persona = next(m.value for m in at.metric if m.label == "Persona")
     assert persona in labels
-    reasons = [m.value for m in at.markdown if m.value.startswith("- ") and "predicted uplift by" in m.value]
+    reasons = [m.value for m in at.markdown if m.value.startswith("- ") and "e-mail effect" in m.value]
     assert len(reasons) == 3
     uplift_before = next(m.value for m in at.metric if m.label.startswith("Predicted uplift"))
     at.checkbox(key="p_womens").set_value(False).run()                 # strongest driver on Hillstrom B
@@ -188,3 +188,45 @@ def test_planner_defaults_hillstrom_b_slearner_20pct_5_rupees():
     assert at.slider(key="budget").value == 20
     assert at.number_input(key="plan_cost_hillstrom_b").value == pytest.approx(5.0)
     assert at.selectbox(key="dl_strategy").value == "slearner"
+
+
+# ----- one scoring source: Streamlit persona pages == product API -----
+def _api_score(customer: dict) -> dict:
+    from fastapi.testclient import TestClient
+    from api.main import app
+    with TestClient(app) as c:
+        out = c.post("/score", json=[{"id": "x", **customer}]).json()
+    return {"persona": out["persona"][0], "uplift_pp": out["uplift_calibrated"][0] * 100}
+
+
+DEFAULT_CUSTOMER = {"recency": 2, "history": 600.0, "mens": 0, "womens": 1, "newbie": 0, "zip_code": "Surburban",
+                    "channel": "Web"}
+
+
+def test_streamlit_and_api_share_one_scorer():
+    import app.views.persona as persona_view
+    import api.engine
+    import api.scoring
+    assert persona_view.get_ensemble is api.scoring.get_ensemble and api.engine.get_ensemble is api.scoring.get_ensemble
+    import inspect
+    import app.routes  # noqa: F401  (package exists)
+    src = (ROOT / "app" / "routes" / "story_persona.py").read_text() + inspect.getsource(persona_view)
+    assert "score_customers" not in src            # the old seed-42-only scorer is no longer used by the app
+
+
+@pytest.mark.parametrize("womens,recency", [(1, 2), (0, 2), (1, 11)])
+def test_same_customer_same_label_in_streamlit_and_api(womens, recency):
+    customer = {**DEFAULT_CUSTOMER, "womens": womens, "recency": recency}
+    api_r = _api_score(customer)
+    at = _app("Customer persona")
+    at.checkbox(key="p_womens").set_value(bool(womens)).run()
+    at.slider(key="p_recency").set_value(recency).run()
+    assert not at.exception
+    assert next(m.value for m in at.metric if m.label == "Persona") == api_r["persona"]
+    shown = next(m.value for m in at.metric if m.label.startswith("Predicted uplift"))
+    assert shown == f"{api_r['uplift_pp']:+.2f} pp"
+    st = _app("Try a customer")
+    st.toggle(key="sp_womens").set_value(bool(womens)).run()
+    st.slider(key="sp_recency").set_value(recency).run()
+    big = [m.value for m in st.markdown if m.value.startswith("# :")][0]
+    assert f"[{api_r['persona']}]" in big

@@ -3,3 +3,5 @@
 # Browser QA + demo screenshots (tests/browser_qa.py). Uses an installed Chromium:
 #   either `python -m playwright install chromium`, or pass --browser <path to a Chromium-based browser>.
 playwright==1.58.0
+# API tests (fastapi.testclient)
+httpx==0.28.1

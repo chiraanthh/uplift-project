@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Uplift planner tokens. One accent (peacock teal). Light theme only, by brief.
+   Contrast on white: ink 15.4:1, muted 6.4:1, accent 5.3:1, danger 6.6:1. */
+:root {
+  --background: #ffffff;
+  --foreground: #1f2624;
+  --surface: #f3f5f4;
+  --card: #ffffff;
+  --card-foreground: #1f2624;
+  --popover: #ffffff;
+  --popover-foreground: #1f2624;
+  --primary: #007a6c;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e2f1ee;
+  --secondary: #f3f5f4;
+  --secondary-foreground: #1f2624;
+  --muted: #f3f5f4;
+  --muted-foreground: #58615e;
+  --accent: #e2f1ee;
+  --accent-foreground: #0d4a43;
+  --destructive: #b42318;
+  --warning-ink: #8a5a00;
+  --warning-bg: #fff7e6;
+  --border: #dde2e0;
+  --input: #c9d0cd;
+  --ring: #007a6c;
+  /* chart roles (validated: uplift vs naive CVD dE 9.5; reference grey is direct-labelled) */
+  --series-uplift: #007a6c;
+  --series-naive: #d45a1f;
+  --series-reference: #8a9390;
+  --grid: #e7ebe9;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-bg: var(--warning-bg);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-series-uplift: var(--series-uplift);
+  --color-series-naive: var(--series-naive);
+  --color-series-reference: var(--series-reference);
+  --font-sans: var(--font-mukta);
+  --font-heading: var(--font-mukta);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  h1, h2, h3 {
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.num-col {
+  font-variant-numeric: tabular-nums;
+}

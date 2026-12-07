@@ -2,7 +2,7 @@
 
 The app never trains or tunes anything. It reads files written by the pipeline
 (src.evaluate, src.simulate, src.explain) and, on the persona page only, scores the
-customer you type in with the saved seed-42 Hillstrom B S-learner.
+customer you type in through api/scoring.py (mean of the 30 Hillstrom B seed S-learners, calibrated).
 """
 from __future__ import annotations
 

@@ -1,0 +1,2384 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Uplift campaign planner API",
+    "description": "Scores customers with the 30-seed Hillstrom B (womens e-mail) S-learner ensemble, calibrated to held-out measured uplift, and plans e-mail campaigns. Model estimates; \u20b9 values are assumptions.",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meta": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Feature schema, defaults, persona rules, calibration, measured table, verdicts, disclaimers",
+        "operationId": "meta_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/template.csv": {
+      "get": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Template",
+        "operationId": "template_template_csv_get",
+        "responses": {
+          "200": {
+            "description": "Empty template with three example rows",
+            "content": {
+              "text/csv": {}
+            }
+          }
+        }
+      }
+    },
+    "/sample": {
+      "get": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Demo customers from the seed-42 test set (no outcome or treatment columns)",
+        "operationId": "sample_sample_get",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Number of customers (fixed order)",
+              "default": 200,
+              "title": "N"
+            },
+            "description": "Number of customers (fixed order)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/score": {
+      "post": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Score a JSON list of customers (max 50,000); reasons for the top 500 only",
+        "operationId": "score_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/CustomerIn"
+                },
+                "type": "array",
+                "title": "Customers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too many rows or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/score/csv": {
+      "post": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Score an uploaded CSV (max 10 MB, 50,000 rows); reasons for the top 500 only",
+        "operationId": "score_csv_score_csv_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_score_csv_score_csv_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too many rows or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unreadable file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reasons": {
+      "post": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Three reasons for specific customers (send their id and features; max 500)",
+        "operationId": "reasons_reasons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/CustomerIn"
+                },
+                "type": "array",
+                "title": "Customers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReasonsOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too many rows or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plan": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Campaign plan from scored rows (reference implementation for web/lib/plan.ts)",
+        "operationId": "plan_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too many rows or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AtDefaultCost": {
+        "properties": {
+          "cost_per_email_inr": {
+            "type": "number",
+            "title": "Cost Per Email Inr"
+          },
+          "slearner_gain_vs_everyone_inr": {
+            "type": "number",
+            "title": "Slearner Gain Vs Everyone Inr"
+          },
+          "splits_better_than_everyone": {
+            "type": "integer",
+            "title": "Splits Better Than Everyone"
+          },
+          "n_seeds": {
+            "type": "integer",
+            "title": "N Seeds"
+          },
+          "chosen_budget_median_pct": {
+            "type": "number",
+            "title": "Chosen Budget Median Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_per_email_inr",
+          "slearner_gain_vs_everyone_inr",
+          "splits_better_than_everyone",
+          "n_seeds",
+          "chosen_budget_median_pct"
+        ],
+        "title": "AtDefaultCost"
+      },
+      "BadRow": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "id",
+          "values",
+          "errors"
+        ],
+        "title": "BadRow"
+      },
+      "Best": {
+        "properties": {
+          "budget_pct": {
+            "type": "integer",
+            "title": "Budget Pct"
+          },
+          "contacts": {
+            "type": "integer",
+            "title": "Contacts"
+          },
+          "extra_visits": {
+            "type": "number",
+            "title": "Extra Visits"
+          },
+          "profit_inr": {
+            "type": "number",
+            "title": "Profit Inr"
+          },
+          "profitable": {
+            "type": "boolean",
+            "title": "Profitable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "budget_pct",
+          "contacts",
+          "extra_visits",
+          "profit_inr",
+          "profitable"
+        ],
+        "title": "Best"
+      },
+      "Body_score_csv_score_csv_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "CSV with the template columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_score_csv_score_csv_post"
+      },
+      "Budget": {
+        "properties": {
+          "pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct",
+            "description": "% of customers to contact"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count",
+            "description": "Number of customers to contact (capped at the total)"
+          }
+        },
+        "type": "object",
+        "title": "Budget"
+      },
+      "Calibration": {
+        "properties": {
+          "slope": {
+            "type": "number",
+            "title": "Slope"
+          },
+          "intercept": {
+            "type": "number",
+            "title": "Intercept"
+          },
+          "per_seed_slope_p10": {
+            "type": "number",
+            "title": "Per Seed Slope P10"
+          },
+          "per_seed_slope_p90": {
+            "type": "number",
+            "title": "Per Seed Slope P90"
+          },
+          "mean_predicted": {
+            "type": "number",
+            "title": "Mean Predicted"
+          },
+          "mean_measured": {
+            "type": "number",
+            "title": "Mean Measured"
+          },
+          "top_decile_predicted": {
+            "type": "number",
+            "title": "Top Decile Predicted"
+          },
+          "top_decile_measured": {
+            "type": "number",
+            "title": "Top Decile Measured"
+          },
+          "bottom_decile_predicted": {
+            "type": "number",
+            "title": "Bottom Decile Predicted"
+          },
+          "bottom_decile_measured": {
+            "type": "number",
+            "title": "Bottom Decile Measured"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "n_seeds": {
+            "type": "integer",
+            "title": "N Seeds"
+          },
+          "n_bins": {
+            "type": "integer",
+            "title": "N Bins"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slope",
+          "intercept",
+          "per_seed_slope_p10",
+          "per_seed_slope_p90",
+          "mean_predicted",
+          "mean_measured",
+          "top_decile_predicted",
+          "top_decile_measured",
+          "bottom_decile_predicted",
+          "bottom_decile_measured",
+          "verdict",
+          "note",
+          "n_seeds",
+          "n_bins"
+        ],
+        "title": "Calibration"
+      },
+      "Crossover": {
+        "properties": {
+          "cost_from_inr": {
+            "type": "number",
+            "title": "Cost From Inr"
+          },
+          "cost_to_inr": {
+            "type": "number",
+            "title": "Cost To Inr"
+          },
+          "ratio_from": {
+            "type": "number",
+            "title": "Ratio From"
+          },
+          "ratio_to": {
+            "type": "number",
+            "title": "Ratio To"
+          },
+          "value_per_visit_inr": {
+            "type": "number",
+            "title": "Value Per Visit Inr"
+          },
+          "peak_advantage_inr": {
+            "type": "number",
+            "title": "Peak Advantage Inr"
+          },
+          "peak_cost_inr": {
+            "type": "number",
+            "title": "Peak Cost Inr"
+          },
+          "splits_ahead_at_peak": {
+            "type": "integer",
+            "title": "Splits Ahead At Peak"
+          },
+          "n_seeds": {
+            "type": "integer",
+            "title": "N Seeds"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_from_inr",
+          "cost_to_inr",
+          "ratio_from",
+          "ratio_to",
+          "value_per_visit_inr",
+          "peak_advantage_inr",
+          "peak_cost_inr",
+          "splits_ahead_at_peak",
+          "n_seeds",
+          "meaning"
+        ],
+        "title": "Crossover"
+      },
+      "CurvePoint": {
+        "properties": {
+          "budget_pct": {
+            "type": "integer",
+            "title": "Budget Pct"
+          },
+          "contacts": {
+            "type": "integer",
+            "title": "Contacts"
+          },
+          "extra_visits": {
+            "type": "number",
+            "title": "Extra Visits"
+          },
+          "profit_inr": {
+            "type": "number",
+            "title": "Profit Inr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "budget_pct",
+          "contacts",
+          "extra_visits",
+          "profit_inr"
+        ],
+        "title": "CurvePoint"
+      },
+      "CustomerIn": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Your customer id (optional; row number if absent). Must be unique."
+          },
+          "recency": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recency",
+            "description": "Whole months since last purchase"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History",
+            "description": "Past-year spend in US$ (as in the training data)"
+          },
+          "mens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mens",
+            "description": "Bought men's items in the past year: 0 or 1"
+          },
+          "womens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Womens",
+            "description": "Bought women's items in the past year: 0 or 1"
+          },
+          "newbie": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newbie",
+            "description": "New customer in the past year: 0 or 1"
+          },
+          "zip_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zip Code",
+            "description": "Rural, Surburban (or Suburban) or Urban"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel",
+            "description": "Multichannel, Phone or Web"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "CustomerIn",
+        "description": "One customer. Values are checked row by row (a bad row is reported, not fatal); extra keys are ignored.",
+        "example": {
+          "channel": "Web",
+          "history": 250.0,
+          "id": "C00001",
+          "mens": 0,
+          "newbie": 0,
+          "recency": 3,
+          "womens": 1,
+          "zip_code": "Urban"
+        }
+      },
+      "DatasetInfo": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "n_customers": {
+            "type": "integer",
+            "title": "N Customers"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "outcome",
+          "n_customers",
+          "source"
+        ],
+        "title": "DatasetInfo"
+      },
+      "Defaults": {
+        "properties": {
+          "value_per_visit_inr": {
+            "type": "number",
+            "title": "Value Per Visit Inr"
+          },
+          "value_per_visit_source": {
+            "type": "string",
+            "title": "Value Per Visit Source"
+          },
+          "value_per_visit_usd": {
+            "type": "number",
+            "title": "Value Per Visit Usd"
+          },
+          "fx_inr_per_usd": {
+            "type": "number",
+            "title": "Fx Inr Per Usd"
+          },
+          "cost_per_email_inr": {
+            "type": "number",
+            "title": "Cost Per Email Inr"
+          },
+          "cost_min_inr": {
+            "type": "number",
+            "title": "Cost Min Inr"
+          },
+          "cost_max_inr": {
+            "type": "number",
+            "title": "Cost Max Inr"
+          },
+          "budget_pct": {
+            "type": "number",
+            "title": "Budget Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value_per_visit_inr",
+          "value_per_visit_source",
+          "value_per_visit_usd",
+          "fx_inr_per_usd",
+          "cost_per_email_inr",
+          "cost_min_inr",
+          "cost_max_inr",
+          "budget_pct"
+        ],
+        "title": "Defaults"
+      },
+      "ErrorOut": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorOut"
+      },
+      "Evidence": {
+        "properties": {
+          "crossover": {
+            "$ref": "#/components/schemas/Crossover"
+          },
+          "at_default_cost": {
+            "$ref": "#/components/schemas/AtDefaultCost"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentTest"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "segment_uplift": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentUplift"
+            },
+            "type": "array",
+            "title": "Segment Uplift"
+          }
+        },
+        "type": "object",
+        "required": [
+          "crossover",
+          "at_default_cost",
+          "segments",
+          "segment_uplift"
+        ],
+        "title": "Evidence"
+      },
+      "FeatureSpec": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "integer",
+              "number",
+              "binary",
+              "category"
+            ],
+            "title": "Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "allowed": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed"
+          },
+          "allowed_labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Labels"
+          },
+          "train_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Min"
+          },
+          "train_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Max"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Example"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "label",
+          "unit",
+          "description",
+          "allowed",
+          "allowed_labels",
+          "train_min",
+          "train_max",
+          "example"
+        ],
+        "title": "FeatureSpec"
+      },
+      "Features": {
+        "properties": {
+          "recency": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Recency"
+          },
+          "history": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "mens": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Mens"
+          },
+          "womens": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Womens"
+          },
+          "newbie": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Newbie"
+          },
+          "zip_code": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Zip Code"
+          },
+          "channel": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Channel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recency",
+          "history",
+          "mens",
+          "womens",
+          "newbie",
+          "zip_code",
+          "channel"
+        ],
+        "title": "Features",
+        "description": "Cleaned input values, one list per feature, aligned with `ids` ('Suburban' stored as 'Surburban')."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "models_loaded": {
+            "type": "integer",
+            "title": "Models Loaded"
+          },
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "models_loaded",
+          "dataset"
+        ],
+        "title": "Health"
+      },
+      "Limits": {
+        "properties": {
+          "max_rows": {
+            "type": "integer",
+            "title": "Max Rows"
+          },
+          "max_csv_mb": {
+            "type": "number",
+            "title": "Max Csv Mb"
+          },
+          "sample_max": {
+            "type": "integer",
+            "title": "Sample Max"
+          },
+          "max_reasons": {
+            "type": "integer",
+            "title": "Max Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_rows",
+          "max_csv_mb",
+          "sample_max",
+          "max_reasons"
+        ],
+        "title": "Limits"
+      },
+      "Measured": {
+        "properties": {
+          "in_range": {
+            "type": "boolean",
+            "title": "In Range"
+          },
+          "equivalent_cost_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equivalent Cost Inr",
+            "description": "Cost at the table's value per visit with the same cost/value ratio"
+          },
+          "send_to_all_per_1000": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Send To All Per 1000"
+          },
+          "naive_per_1000": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Naive Per 1000"
+          },
+          "uplift_per_1000": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uplift Per 1000"
+          },
+          "naive_budget_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Naive Budget Pct"
+          },
+          "uplift_budget_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uplift Budget Pct"
+          },
+          "uplift_ahead_splits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uplift Ahead Splits"
+          },
+          "n_seeds": {
+            "type": "integer",
+            "title": "N Seeds"
+          },
+          "best": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "send_to_all",
+                  "naive",
+                  "uplift"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_range",
+          "equivalent_cost_inr",
+          "send_to_all_per_1000",
+          "naive_per_1000",
+          "uplift_per_1000",
+          "naive_budget_pct",
+          "uplift_budget_pct",
+          "uplift_ahead_splits",
+          "n_seeds",
+          "best"
+        ],
+        "title": "Measured",
+        "description": "Held-out experiment results at the chosen cost and value (no model valuation)."
+      },
+      "MeasuredTable": {
+        "properties": {
+          "value_per_visit_inr": {
+            "type": "number",
+            "title": "Value Per Visit Inr"
+          },
+          "n_rows": {
+            "type": "number",
+            "title": "N Rows"
+          },
+          "n_seeds": {
+            "type": "integer",
+            "title": "N Seeds"
+          },
+          "costs": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Costs"
+          },
+          "send_to_all": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Send To All"
+          },
+          "naive": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Naive"
+          },
+          "uplift": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Uplift"
+          },
+          "naive_budget_median": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Naive Budget Median"
+          },
+          "uplift_budget_median": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Uplift Budget Median"
+          },
+          "uplift_ahead_splits": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Uplift Ahead Splits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value_per_visit_inr",
+          "n_rows",
+          "n_seeds",
+          "costs",
+          "send_to_all",
+          "naive",
+          "uplift",
+          "naive_budget_median",
+          "uplift_budget_median",
+          "uplift_ahead_splits"
+        ],
+        "title": "MeasuredTable"
+      },
+      "Meta": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetInfo"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureSpec"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "id_column": {
+            "type": "string",
+            "title": "Id Column"
+          },
+          "template_columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Template Columns"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/Defaults"
+          },
+          "personas": {
+            "$ref": "#/components/schemas/Personas"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/Calibration"
+          },
+          "measured_table": {
+            "$ref": "#/components/schemas/MeasuredTable"
+          },
+          "verdicts": {
+            "items": {
+              "$ref": "#/components/schemas/Verdict"
+            },
+            "type": "array",
+            "title": "Verdicts"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "sample_label": {
+            "type": "string",
+            "title": "Sample Label"
+          },
+          "disclaimers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Disclaimers"
+          },
+          "footer": {
+            "type": "string",
+            "title": "Footer"
+          },
+          "excluded": {
+            "type": "string",
+            "title": "Excluded"
+          },
+          "links": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset",
+          "features",
+          "id_column",
+          "template_columns",
+          "defaults",
+          "personas",
+          "model",
+          "calibration",
+          "measured_table",
+          "verdicts",
+          "evidence",
+          "limits",
+          "sample_label",
+          "disclaimers",
+          "footer",
+          "excluded",
+          "links"
+        ],
+        "title": "Meta"
+      },
+      "ModelInfo": {
+        "properties": {
+          "uplift_model": {
+            "type": "string",
+            "title": "Uplift Model"
+          },
+          "naive_model": {
+            "type": "string",
+            "title": "Naive Model"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Seeds"
+          },
+          "n_seeds": {
+            "type": "integer",
+            "title": "N Seeds"
+          },
+          "reasons_model": {
+            "type": "string",
+            "title": "Reasons Model"
+          },
+          "surrogate_r2_vs_seed42_model": {
+            "type": "number",
+            "title": "Surrogate R2 Vs Seed42 Model"
+          },
+          "surrogate_r2_vs_30_model_mean": {
+            "type": "number",
+            "title": "Surrogate R2 Vs 30 Model Mean"
+          },
+          "surrogate_spearman_vs_30_model_mean": {
+            "type": "number",
+            "title": "Surrogate Spearman Vs 30 Model Mean"
+          },
+          "uplift_std_pp_mean": {
+            "type": "number",
+            "title": "Uplift Std Pp Mean"
+          },
+          "uplift_pp_percentiles": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Uplift Pp Percentiles",
+            "description": "Calibrated uplift percentiles (pp), reference rows"
+          },
+          "uplift_raw_pp_percentiles": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Uplift Raw Pp Percentiles"
+          },
+          "reasons_top": {
+            "type": "integer",
+            "title": "Reasons Top"
+          },
+          "reference_rows": {
+            "type": "integer",
+            "title": "Reference Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uplift_model",
+          "naive_model",
+          "seeds",
+          "n_seeds",
+          "reasons_model",
+          "surrogate_r2_vs_seed42_model",
+          "surrogate_r2_vs_30_model_mean",
+          "surrogate_spearman_vs_30_model_mean",
+          "uplift_std_pp_mean",
+          "uplift_pp_percentiles",
+          "uplift_raw_pp_percentiles",
+          "reasons_top",
+          "reference_rows"
+        ],
+        "title": "ModelInfo"
+      },
+      "Option": {
+        "properties": {
+          "contacts": {
+            "type": "integer",
+            "title": "Contacts"
+          },
+          "extra_visits": {
+            "type": "number",
+            "title": "Extra Visits"
+          },
+          "profit_inr": {
+            "type": "number",
+            "title": "Profit Inr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "contacts",
+          "extra_visits",
+          "profit_inr"
+        ],
+        "title": "Option"
+      },
+      "PersonaDef": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "target",
+              "skip"
+            ],
+            "title": "Action"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "action",
+          "meaning",
+          "rule"
+        ],
+        "title": "PersonaDef"
+      },
+      "Personas": {
+        "properties": {
+          "thresholds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Thresholds"
+          },
+          "definitions": {
+            "items": {
+              "$ref": "#/components/schemas/PersonaDef"
+            },
+            "type": "array",
+            "title": "Definitions"
+          },
+          "shares_reference": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Shares Reference"
+          },
+          "shares_reference_note": {
+            "type": "string",
+            "title": "Shares Reference Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thresholds",
+          "definitions",
+          "shares_reference",
+          "shares_reference_note"
+        ],
+        "title": "Personas"
+      },
+      "PlanIn": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRow"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Rows"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/Budget"
+          },
+          "cost_per_email_inr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cost Per Email Inr"
+          },
+          "value_per_visit_inr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Value Per Visit Inr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "budget",
+          "cost_per_email_inr",
+          "value_per_visit_inr"
+        ],
+        "title": "PlanIn"
+      },
+      "PlanOut": {
+        "properties": {
+          "n_customers": {
+            "type": "integer",
+            "title": "N Customers"
+          },
+          "contacts": {
+            "type": "integer",
+            "title": "Contacts"
+          },
+          "budget_pct_effective": {
+            "type": "number",
+            "title": "Budget Pct Effective"
+          },
+          "uplift": {
+            "$ref": "#/components/schemas/Option"
+          },
+          "send_to_all": {
+            "$ref": "#/components/schemas/Option"
+          },
+          "vs_send_to_all_inr": {
+            "type": "number",
+            "title": "Vs Send To All Inr"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePoint"
+            },
+            "type": "array",
+            "title": "Curve"
+          },
+          "best": {
+            "$ref": "#/components/schemas/Best"
+          },
+          "targeted_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Targeted Ids"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Measured"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "n_customers",
+          "contacts",
+          "budget_pct_effective",
+          "uplift",
+          "send_to_all",
+          "vs_send_to_all_inr",
+          "curve",
+          "best",
+          "targeted_ids",
+          "measured"
+        ],
+        "title": "PlanOut"
+      },
+      "PlanRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "uplift_raw": {
+            "type": "number",
+            "title": "Uplift Raw",
+            "description": "Ranking score"
+          },
+          "uplift_calibrated": {
+            "type": "number",
+            "title": "Uplift Calibrated",
+            "description": "Value used for expected visits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uplift_raw",
+          "uplift_calibrated"
+        ],
+        "title": "PlanRow"
+      },
+      "Reason": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          },
+          "effect_pp": {
+            "type": "number",
+            "title": "Effect Pp",
+            "description": "SHAP value of the surrogate, percentage points of visit probability"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "value",
+          "effect_pp",
+          "text"
+        ],
+        "title": "Reason"
+      },
+      "ReasonsOut": {
+        "properties": {
+          "reasons": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Reason"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Reasons"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RowError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reasons",
+          "errors"
+        ],
+        "title": "ReasonsOut"
+      },
+      "RowError": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "id",
+          "column",
+          "code",
+          "value",
+          "message"
+        ],
+        "title": "RowError"
+      },
+      "SampleCustomer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "recency": {
+            "type": "integer",
+            "title": "Recency"
+          },
+          "history": {
+            "type": "number",
+            "title": "History"
+          },
+          "mens": {
+            "type": "integer",
+            "title": "Mens"
+          },
+          "womens": {
+            "type": "integer",
+            "title": "Womens"
+          },
+          "newbie": {
+            "type": "integer",
+            "title": "Newbie"
+          },
+          "zip_code": {
+            "type": "string",
+            "title": "Zip Code"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "recency",
+          "history",
+          "mens",
+          "womens",
+          "newbie",
+          "zip_code",
+          "channel"
+        ],
+        "title": "SampleCustomer"
+      },
+      "SampleOut": {
+        "properties": {
+          "customers": {
+            "items": {
+              "$ref": "#/components/schemas/SampleCustomer"
+            },
+            "type": "array",
+            "title": "Customers"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customers",
+          "source"
+        ],
+        "title": "SampleOut"
+      },
+      "ScoreOut": {
+        "properties": {
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ids"
+          },
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "uplift_raw": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Uplift Raw",
+            "description": "Mean S-learner uplift in P(visit) over the 30 seeds (ranking score)"
+          },
+          "uplift_calibrated": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Uplift Calibrated",
+            "description": "uplift_raw mapped to measured held-out uplift (used for KPIs)"
+          },
+          "uplift_std": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Uplift Std",
+            "description": "Std of the raw uplift across the 30 seed models (ddof=1)"
+          },
+          "baseline": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Baseline",
+            "description": "Mean P(visit | no e-mail)"
+          },
+          "naive_score": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Naive Score",
+            "description": "Mean naive P(visit) (ignores the e-mail)"
+          },
+          "persona": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Persona",
+            "description": "Label from calibrated uplift and baseline"
+          },
+          "out_of_range": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Out Of Range",
+            "description": "id -> features outside the training range (only flagged ids)"
+          },
+          "reasons": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Reason"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Reasons",
+            "description": "id -> three reasons, for the best-ranked `reasons_limit` customers only; POST /reasons for the rest"
+          },
+          "reasons_limit": {
+            "type": "integer",
+            "title": "Reasons Limit"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n_rows",
+          "ids",
+          "features",
+          "uplift_raw",
+          "uplift_calibrated",
+          "uplift_std",
+          "baseline",
+          "naive_score",
+          "persona",
+          "out_of_range",
+          "reasons",
+          "reasons_limit",
+          "validation"
+        ],
+        "title": "ScoreOut",
+        "description": "Columnar (one list per field, aligned with `ids`) to keep 50,000-row responses small."
+      },
+      "SegmentTest": {
+        "properties": {
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "p_holm": {
+            "type": "number",
+            "title": "P Holm"
+          },
+          "differs": {
+            "type": "boolean",
+            "title": "Differs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variable",
+          "p_holm",
+          "differs"
+        ],
+        "title": "SegmentTest"
+      },
+      "SegmentUplift": {
+        "properties": {
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "uplift_pp": {
+            "type": "number",
+            "title": "Uplift Pp"
+          },
+          "ci95_low_pp": {
+            "type": "number",
+            "title": "Ci95 Low Pp"
+          },
+          "ci95_high_pp": {
+            "type": "number",
+            "title": "Ci95 High Pp"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variable",
+          "level",
+          "uplift_pp",
+          "ci95_low_pp",
+          "ci95_high_pp",
+          "n"
+        ],
+        "title": "SegmentUplift"
+      },
+      "Validation": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "True when at least one row was scored and no file-level problem exists"
+          },
+          "n_input": {
+            "type": "integer",
+            "title": "N Input"
+          },
+          "n_scored": {
+            "type": "integer",
+            "title": "N Scored"
+          },
+          "n_invalid": {
+            "type": "integer",
+            "title": "N Invalid"
+          },
+          "file_errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "File Errors"
+          },
+          "missing_columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Columns"
+          },
+          "extra_columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Extra Columns"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RowError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Row-level errors (first 1,000)"
+          },
+          "n_errors_total": {
+            "type": "integer",
+            "title": "N Errors Total"
+          },
+          "bad_rows": {
+            "items": {
+              "$ref": "#/components/schemas/BadRow"
+            },
+            "type": "array",
+            "title": "Bad Rows",
+            "description": "Every rejected row with its original values (for download)"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Warning_"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "pct_out_of_range": {
+            "type": "number",
+            "title": "Pct Out Of Range",
+            "description": "% of scored rows with at least one out-of-range flag"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "n_input",
+          "n_scored",
+          "n_invalid",
+          "file_errors",
+          "missing_columns",
+          "extra_columns",
+          "errors",
+          "n_errors_total",
+          "bad_rows",
+          "warnings",
+          "pct_out_of_range"
+        ],
+        "title": "Validation"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Verdict": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "model_label": {
+            "type": "string",
+            "title": "Model Label"
+          },
+          "n_seeds": {
+            "type": "integer",
+            "title": "N Seeds"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "mean_diff": {
+            "type": "number",
+            "title": "Mean Diff"
+          },
+          "ci95_low": {
+            "type": "number",
+            "title": "Ci95 Low"
+          },
+          "ci95_high": {
+            "type": "number",
+            "title": "Ci95 High"
+          },
+          "p_raw": {
+            "type": "number",
+            "title": "P Raw"
+          },
+          "p_holm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Holm"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "confirmatory": {
+            "type": "boolean",
+            "title": "Confirmatory"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "model",
+          "model_label",
+          "n_seeds",
+          "wins",
+          "mean_diff",
+          "ci95_low",
+          "ci95_high",
+          "p_raw",
+          "p_holm",
+          "tier",
+          "verdict",
+          "confirmatory"
+        ],
+        "title": "Verdict"
+      },
+      "Warning_": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "count"
+        ],
+        "title": "Warning_"
+      }
+    }
+  }
+}

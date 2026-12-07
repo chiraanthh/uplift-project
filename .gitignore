@@ -12,3 +12,14 @@ logs/*
 !logs/preregistration.sha256
 *.tmp
 *.part
+# product UI (web/)
+node_modules/
+.next/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+*.tsbuildinfo
+# model bundle (scripts/package_models.sh)
+dist/
+# macOS
+.DS_Store

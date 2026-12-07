@@ -14,7 +14,7 @@ Routes
     /analyst-segments    segment insights           (app/views/segments.py)
 
 The app never trains anything: it reads the pipeline's files (src.evaluate, src.simulate,
-src.explain); the persona pages also load the saved seed-42 Hillstrom B S-learner to score input.
+src.explain); the persona pages score input through api/scoring.py (30 Hillstrom B seed models, calibrated).
 """
 from __future__ import annotations
 
