@@ -192,6 +192,19 @@ The archive is not byte-reproducible (tar/gzip record times): re-running `packag
 
 `fetch_models.sh` downloads from `MODELS_URL` (default: the `models-v1` GitHub release of this repo, which has to be created and the `.tar.gz` attached to it) or copies a local file (`MODELS_URL=/path/to/uplift-models-v1.tar.gz`). It refuses a download whose checksum differs from `scripts/uplift-models-v1.sha256` and never overwrites existing files without `--force`. The bundle serves the product (API + web) and the Streamlit persona pages; the other Streamlit pages need the full pipeline outputs.
 
+### Run on another laptop (all pages)
+
+Needs Python 3.11, Node 20+, the GitHub CLI (`gh auth login`, the repo is private) and, on macOS, `brew install libomp`.
+
+```bash
+gh repo clone chiraanthh/uplift-project && cd uplift-project
+python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+gh release download models-v1
+MODELS_URL=./uplift-models-v1.tar.gz scripts/fetch_models.sh     # planner + API
+tar -xzf uplift-evidence-data-v1.tar.gz                          # Streamlit evidence pages
+scripts/dev.sh --prod                                            # needs internet the first time
+```
+
 ## 3. Project layout
 
 ```
