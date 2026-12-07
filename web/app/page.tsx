@@ -10,7 +10,7 @@ const STEPS = [
   },
   {
     title: "Set your budget",
-    body: "Choose how many people to e-mail, what an e-mail costs and what one extra store visit is worth to you.",
+    body: "Choose how many people to e-mail, what each contact costs and what one extra store visit is worth to you.",
   },
   {
     title: "Download the list",

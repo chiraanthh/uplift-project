@@ -18,7 +18,7 @@ from app.components.data import SHORT_LABEL  # noqa: E402
 from src import config  # noqa: E402
 
 ROUTES = {"Home": "routes/landing.py", "Walkthrough": "routes/story.py", "Try a customer": "routes/story_persona.py",
-          "Glossary": "routes/glossary.py", "Dataset explorer": "routes/analyst_explorer.py",
+          "Glossary": "routes/glossary.py", "Use cases": "routes/use_cases.py", "Dataset explorer": "routes/analyst_explorer.py",
           "Model comparison": "routes/analyst_comparison.py", "Campaign planner": "routes/analyst_planner.py",
           "Customer persona": "routes/analyst_persona.py", "Segment insights": "routes/analyst_segments.py"}
 PAGES = ["Dataset explorer", "Model comparison", "Campaign planner", "Customer persona", "Segment insights"]

@@ -86,22 +86,26 @@ elif step == 4:
 else:
     xo, curves = n["xo"], cost_curves()
     lo, hi = int(curves.cost_per_contact_inr.min()), int(curves.cost_per_contact_inr.max())
-    cost = st.slider("Cost of sending one e-mail (₹, assumption)", lo, hi, int(n["default_cost"]), key="story_cost",
+    cost = st.slider("All-in cost of contacting one customer (₹, what-if)", lo, hi, int(n["default_cost"]), key="story_cost",
                      help="Rupee values are assumptions; the data is from a US retailer.")
+    st.info("Sending a plain e-mail costs very little, so for e-mail alone the answer is: e-mail everyone. "
+            "Higher values are a what-if for campaigns where each contact has real extra cost. "
+            "The experiment tested e-mail only.")
     r = curves.set_index("cost_per_contact_inr").loc[float(cost)]
     plans = {"E-mail everyone": r.blanket_mean, "Naive model's best plan": r.naive_best_mean,
              "Uplift model's best plan": r.uplift_best_mean}
     best = max(plans, key=plans.get)
-    st.markdown(f"At ₹{cost} per e-mail the best plan is **{best.lower()}** (₹{plans[best]:,.0f} per campaign of "
+    st.markdown(f"At ₹{cost} per contact the best plan is **{best.lower()}** (₹{plans[best]:,.0f} per campaign of "
                 f"~8.5K customers).", help="Each plan's budget is chosen on validation customers and scored on test "
                                            "customers it never saw.")
-    st.markdown(f"Uplift targeting wins when an e-mail costs between **₹{xo.crossover_cost_mean_curve:g} and "
-                f"₹{xo.ahead_window_end:g}**; when e-mails are cheaper, e-mailing everyone is as good or better.",
+    st.markdown(f"Uplift targeting wins when a contact costs between **₹{xo.crossover_cost_mean_curve:g} and "
+                f"₹{xo.ahead_window_end:g}**; when contacts are cheaper, e-mailing everyone is as good or better.",
                 help=TERMS["Crossover cost"])
     c = st.columns(3)
     for col, (name, val) in zip(c, plans.items()):
         col.metric(name, f"₹{val:,.0f}")
     st.plotly_chart(money_chart(curves, xo, cost))
+    st.page_link("routes/use_cases.py", label="Where is contact limited? See real use cases →")
 
 path, what = FULL[step]
 st.page_link(path, label=f"See full analysis: {what} →")

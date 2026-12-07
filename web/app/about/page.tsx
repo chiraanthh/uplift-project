@@ -57,7 +57,7 @@ function Evidence({ meta }: { meta: Meta }) {
         <h3 className="font-semibold">Targeting pays only when e-mails are not nearly free</h3>
         <p className="mt-2 text-[0.95rem]">
           At {inr(x.value_per_visit_inr)} per visit, the best targeted plan beat both e-mailing everyone and naive ranking
-          at costs from {inrPrice(x.cost_from_inr)} to {inrPrice(x.cost_to_inr)} per e-mail (largest gain {inr(x.peak_advantage_inr)} per
+          at costs from {inrPrice(x.cost_from_inr)} to {inrPrice(x.cost_to_inr)} per contact (largest gain {inr(x.peak_advantage_inr)} per
           test split at {inrPrice(x.peak_cost_inr)}, ahead in {x.splits_ahead_at_peak} of {x.n_seeds}). At {inrPrice(d.cost_per_email_inr)},{" "}
           {d.slearner_gain_vs_everyone_inr < 0 ? "e-mailing everyone did better" : "the targeted plan did better"}: the S-learner plan
           (budget chosen on validation) was {inr(Math.abs(d.slearner_gain_vs_everyone_inr))}{" "}
@@ -83,13 +83,13 @@ export default function About() {
             <li>That estimate is the average of several models, each trained on a different random split, and the spread shows how much they disagree.</li>
           )}
           <li>Customers are ranked by that effect, which is then calibrated to the effect actually measured on customers the models never saw, so the planner can add up expected extra visits and their value, minus e-mail costs.</li>
-          <li>You choose the budget, the cost of an e-mail and the value of a visit, then download the list; the top-ranked customers come with three reasons each, and any row in the table shows its reasons when opened.</li>
+          <li>You choose the budget, the cost of a contact and the value of a visit, then download the list; the top-ranked customers come with three reasons each, and any row in the table shows its reasons when opened.</li>
         </ol>
         <section aria-labelledby="limits">
           <h2 id="limits" className="text-xl font-semibold">Honest limits</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[0.95rem]" data-testid="limits">
             <li>{meta ? `The training data is the ${meta.dataset.source}, not Indian customers.` : "The training data is a US retailer's e-mail test, not Indian customers."}</li>
-            <li>₹ values are assumptions: you set the cost of an e-mail and the value of a visit.</li>
+            <li>₹ values are assumptions: you set the cost of a contact and the value of a visit.</li>
             <li>Every number is a model estimate, not a measured result. Only a controlled test on your own customers can measure the real effect.</li>
             <li>Scores are valid only for customers similar to those in the training data; rows outside it are flagged.</li>
             {meta?.disclaimers.slice(2).map((d) => <li key={d}>{d}</li>)}

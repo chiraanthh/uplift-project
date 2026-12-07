@@ -191,7 +191,7 @@ function PlanPage() {
                 {plan.best.profitable ? (
                   <>Best budget at these assumptions: <strong>{plan.best.budget_pct}%</strong> ({count(plan.best.contacts)} customers) for {inr(plan.best.profit_inr)}.</>
                 ) : (
-                  <>No budget makes money at these assumptions: an e-mail costs more than the visits it is expected to bring.</>
+                  <>No budget makes money at these assumptions: a contact costs more than the visits it is expected to bring.</>
                 )}
               </p>
               <GapNote plan={plan} />

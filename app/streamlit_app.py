@@ -5,6 +5,7 @@ Run (from the project folder):  streamlit run app/streamlit_app.py      then ope
 Routes
     /                    landing: two cards (Examiner walkthrough, Analyst dashboard)
     /story               examiner walkthrough, 5 steps, deep link /story?step=N
+    /use-cases           where contact is limited, and what that is worth in the experiment
     /story-persona       type in a customer: plain label, advice, three reasons
     /glossary            ten terms, one line each
     /analyst-explorer    dataset explorer          (logic in app/views/explorer.py)
@@ -36,6 +37,7 @@ st.set_page_config(page_title="Uplift targeting", layout="wide")
 PAGES = {
     "": [st.Page("routes/landing.py", title="Home", icon="🏠", default=True)],
     "Examiner": [st.Page("routes/story.py", title="Walkthrough", icon="📖", url_path="story"),
+                 st.Page("routes/use_cases.py", title="Use cases", icon="💼", url_path="use-cases"),
                  st.Page("routes/story_persona.py", title="Try a customer", icon="🧑", url_path="story-persona"),
                  st.Page("routes/glossary.py", title="Glossary", icon="📚", url_path="glossary")],
     "Analyst": [st.Page("routes/analyst_explorer.py", title="Dataset explorer", url_path="analyst-explorer"),

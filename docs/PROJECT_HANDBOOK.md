@@ -6720,6 +6720,9 @@ E-mail everyone, on both Hillstrom experiments. On Hillstrom B the best targeted
 **Q51. Why does blanket send win at ₹5?**
 Because an e-mail is cheap compared with what an extra visit is worth. Break-even cost for e-mailing everyone on Hillstrom B is ₹24.89 per e-mail, so at ₹5 nearly every e-mail still pays and cutting the list loses visits (source: reports/business_summary.md break-even table).
 
+**Q51b. E-mail is nearly free. When would a contact ever cost ₹10 to ₹45?**
+For plain e-mail it would not, so the practical advice there is to e-mail everyone. The range is a what-if for contacts with real extra cost per customer. It scales with the value of a visit: ₹10 to ₹45 is about 2% to 8% of ₹548. The experiment tested e-mail only, so using it for post or calls would need its own randomised test, and unsubscribes or annoyance are not measured.
+
 **Q52. What is the cost crossover?**
 The range of e-mail costs at which the best uplift plan beats *both* blanket send and naive's plan on test. Hillstrom B: ₹10 to ₹45, peak ₹50,369 per split at ₹26 with 29 of 30 splits ahead. Hillstrom A: only ₹41 to ₹46, peak ₹3,849 at ₹43 (16/30). Criteo visit: never (source: reports/tables/cost_crossover.csv, `src/simulate.py:crossover`).
 
@@ -7178,7 +7181,7 @@ Two rules for the whole talk:
 
 Use this for an elevator, a viva opening, or the first line of a demo.
 
-> Most marketing models e-mail the customers most likely to buy, but many of them would buy anyway. I built uplift models that find the customers an e-mail actually *changes*, and tested them on real randomised experiments. On the Hillstrom Womens e-mail test, all five uplift models ranked customers better than the standard response model after a pre-registered 30-split test, the best one in 30 of 30 splits. The honest twist: at ₹5 an e-mail it is still cheapest to e-mail everyone; targeting pays when an e-mail costs between ₹10 and ₹45. I also built a planner where a marketer can see that for their own list.
+> Most marketing models e-mail the customers most likely to buy, but many of them would buy anyway. I built uplift models that find the customers an e-mail actually *changes*, and tested them on real randomised experiments. On the Hillstrom Womens e-mail test, all five uplift models ranked customers better than the standard response model after a pre-registered 30-split test, the best one in 30 of 30 splits. The honest twist: plain e-mail is so cheap that you should e-mail everyone; targeting would pay only if each contact had an all-in cost of ₹10 to ₹45. I also built a planner where a marketer can see that for their own list.
 
 Numbers: 30 of 30 and "all five" (source: reports/tables/vs_naive_30seed.csv); ₹10 to ₹45 (source: reports/tables/cost_crossover.csv). The ₹ figures are assumptions on US data, so if there is time add: "rupee values are stated assumptions".
 
@@ -7194,7 +7197,7 @@ Use this when someone says "tell me about your project".
 >
 > **The result.** On the Womens e-mail, all five uplift models beat naive after correction; the S-learner wins 30 of 30 splits. The reason is visible in the raw data, with no model: the e-mail lifts visits by 7.3 points for past womens buyers and 1.1 points for everyone else. On the Mens e-mail and on Criteo, uplift does *not* beat naive, and I report that: there the effect is flat, or naive already ranks the same people.
 >
-> **The money.** With budgets chosen on validation and profit measured on test, at ₹5 an e-mail it is best to e-mail everyone. Uplift targeting pays between ₹10 and ₹45 an e-mail, with a peak of about ₹50,000 more per campaign at ₹26.
+> **The money.** With budgets chosen on validation and profit measured on test, at ₹5 an e-mail it is best to e-mail everyone. As a what-if, uplift targeting pays when a contact costs ₹10 to ₹45 all-in, with a peak of about ₹50,000 more per campaign at ₹26.
 >
 > **The product.** There is a Streamlit evidence app with a 5-step walkthrough for examiners, and a separate planner (FastAPI plus Next.js) where a marketer uploads customers, sets the cost, and downloads an e-mail list. It uses the 30 pre-registered models, calibrated against measured uplift, and shows the held-out measured result next to every model estimate.
 
@@ -7283,7 +7286,7 @@ Each slide below lists: the title, what to show, **the key number** with its sou
 
 - **Show:** `reports/figures/cost_crossover_hillstrom_b_visit.png`; caption "budgets chosen on validation, profit measured on test; ₹548 per visit, cost per e-mail on the x-axis (assumptions)".
 - **Key number:** at ₹5 per e-mail, e-mailing everyone is best on both Hillstrom experiments; on Hillstrom B the best uplift plan beats both blanket send and naive between ₹10 and ₹45, peak ₹50,369 per split at ₹26 (29/30 splits ahead) (source: README.md section 5 business simulation, reports/tables/cost_crossover.csv).
-- **Speaker notes:** "Now money. Each e-mail is assumed to cost ₹5 and each extra visit is worth ₹548, which is the control group's spend per visit converted at ₹85 a dollar. At ₹5, e-mailing everyone wins: an extra visit is worth so much that almost every e-mail pays. As e-mails get more expensive, targeting starts to pay: between ₹10 and ₹45 the uplift plan beats both alternatives. The budget is always picked on validation data and scored on test, so this is not a best-case number."
+- **Speaker notes:** "Now money. Each e-mail is assumed to cost ₹5 and each extra visit is worth ₹548, which is the control group's spend per visit converted at ₹85 a dollar. At ₹5, e-mailing everyone wins: an extra visit is worth so much that almost every e-mail pays. Sending a plain e-mail costs far less than even ₹5, so for e-mail alone the advice is simply to send to everyone. As a what-if, if each contact had real extra cost, targeting starts to pay: between ₹10 and ₹45 the uplift plan beats both alternatives. The budget is always picked on validation data and scored on test, so this is not a best-case number."
 
 ### Slide 12. Why the model decides what it decides, and is it calibrated?
 
@@ -7296,6 +7299,12 @@ Each slide below lists: the title, what to show, **the key number** with its sou
 - **Show:** two small panels: Hillstrom A segment test (no variable differs) and Criteo rank overlap (ρ 0.87 visit, 0.81 conversion).
 - **Key number:** Hillstrom A: no segment variable differs after Holm; all 5 models noise or marginal *worse*. Criteo: ρ 0.87 / 0.81, top-10% overlap 66% / 91%; on conversion the T-learner is significantly worse than naive (p Holm 0.008) (source: reports/explain_summary.md section 4, reports/phase5_summary.md sections 2 and 3).
 - **Speaker notes:** "Uplift is not magic, and two of my three experiments show it. On the Mens e-mail, the effect is about the same for everyone, so there is nothing to target and uplift models only add noise. On Criteo, naive and uplift models rank almost the same people first, so naive already gets the benefit. The general lesson: uplift helps where the effect really varies *and* naive's ranking misses that variation."
+
+### Slide 13b. Where this is useful
+
+- **Show:** the Streamlit page `localhost:8501/use-cases`, or three rows from it: telecalling, discounts and coupons, WhatsApp campaigns.
+- **Key number:** with only 20% of customers contacted on Hillstrom B, the S-learner earns ₹62,749 per split vs ₹47,739 for naive, about 31% more; contacting everyone earns ₹169,813 (source: reports/tables/profit_summary.csv; ₹ values are assumptions).
+- **Speaker notes:** "If you can contact everyone for almost nothing, you don't need this. It matters when contact is limited. Say a bank can call only 2,000 of its 10,000 customers: a normal model picks those likely to buy anyway, an uplift model picks those the call would change. The same applies to coupons and WhatsApp campaigns. I tested e-mail only, so each channel would need its own small randomised test first."
 
 ### Slide 14. Live demo
 
@@ -7334,7 +7343,7 @@ Open `http://localhost:8501/story`. It has 5 steps with Next and Back buttons an
 On step 5, the slider starts at ₹5. The three plan metrics are mean test profit per campaign of about 8.5K customers (source: `app/components/data.py:cost_curves`, which averages reports/tables/cost_curve_by_seed.csv):
 
 - **At ₹5:** e-mail everyone ₹169,813, naive's best plan ₹168,066, uplift's best plan ₹162,031. Say: "At ₹5, just e-mail everyone."
-- **Drag to ₹26:** e-mail everyone about -₹9,506, naive ₹9,225, uplift ₹60,576 (computed: mean of reports/tables/cost_curve_by_seed.csv at ₹26 for Hillstrom B). Say: "At ₹26, e-mailing everyone loses money and the uplift plan is clearly best."
+- **Drag to ₹26:** e-mail everyone about -₹9,506, naive ₹9,225, uplift ₹60,576 (computed: mean of reports/tables/cost_curve_by_seed.csv at ₹26 for Hillstrom B). Say: "If a contact cost ₹26 all-in, e-mailing everyone loses money and the uplift plan is clearly best."
 
 Trap: the gap on screen at ₹26 (₹60,576 - ₹9,225 = ₹51,351) is not the ₹50,369 on slide 11. The slide's number is the *mean of the per-split advantage* over the better of the two other plans; the screen shows the difference of the *means* (source: `src/simulate.py:crossover`). If asked, say exactly that.
 
@@ -7343,7 +7352,7 @@ Trap: the gap on screen at ₹26 (₹60,576 - ₹9,225 = ₹51,351) is not the �
 Open `http://localhost:3000/plan`.
 
 1. Click **"Try with sample data"** (`web/components/plan/upload-panel.tsx`). This loads 200 demo customers from the seed-42 test split. Say: "These are real held-out customers from the experiment; the UI says most of the other 29 models saw them in training, so this is a demo of the tool, not new evidence" (source: README.md section 2c).
-2. Leave **Cost per e-mail** at ₹5 and **Value of one extra visit** at the default (₹548.24 from `GET /meta`). Point at:
+2. Leave **All-in cost per contact** at ₹5 and **Value of one extra visit** at the default (₹548.24 from `GET /meta`). Point at:
    - the model's **best budget: 97% (194 customers)** (source: web/tests/fixtures/plan_cases.json, case `sample_200_scored`);
    - the **"Measured on the held-out experiment"** card: the best plan is **E-mail everyone**. Per 1,000 customers: e-mail everyone ₹19,887, naive plan ₹19,682, best uplift plan ₹18,975 (computed: `api/planning.py:measured_at` on reports/tables/cost_curve_by_seed.csv at ₹5).
    - Say: "The model and the measured experiment agree: at ₹5, e-mail almost everyone."

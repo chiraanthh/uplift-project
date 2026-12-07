@@ -66,7 +66,7 @@ export function MeasuredCard({ plan, meta, cost, value }: { plan: PlanOut; meta:
         <p className="mt-3 text-[0.95rem]" data-testid="measured-out">
           {value <= 0
             ? "With a visit worth ₹0 nothing can be measured."
-            : `No measured result at this cost and value: it corresponds to ${inrPrice(Math.round((m?.equivalent_cost_inr ?? 0) * 100) / 100)} per e-mail at the experiment's ${inr(t.value_per_visit_inr)} a visit, outside the tested ${inrPrice(t.costs[0])} to ${inrPrice(t.costs[t.costs.length - 1])}.`}
+            : `No measured result at this cost and value: it corresponds to ${inrPrice(Math.round((m?.equivalent_cost_inr ?? 0) * 100) / 100)} per contact at the experiment's ${inr(t.value_per_visit_inr)} a visit, outside the tested ${inrPrice(t.costs[0])} to ${inrPrice(t.costs[t.costs.length - 1])}.`}
         </p>
       ) : (
         <>
@@ -91,7 +91,7 @@ export function MeasuredCard({ plan, meta, cost, value }: { plan: PlanOut; meta:
             </tbody>
           </table>
           <p className="mt-3 text-sm text-muted-foreground">
-            At {inrPrice(cost)} per e-mail and {inr(value)} a visit (the same ratio as {inrPrice(Math.round((m.equivalent_cost_inr ?? 0) * 100) / 100)} at
+            At {inrPrice(cost)} per contact and {inr(value)} a visit (the same ratio as {inrPrice(Math.round((m.equivalent_cost_inr ?? 0) * 100) / 100)} at
             the experiment&apos;s {inr(t.value_per_visit_inr)}). The best uplift plan beat both others in {m.uplift_ahead_splits} of {m.n_seeds} splits.
             {v && <> Ranking quality: the S-learner beat naive in {v.wins} of {v.n_seeds} splits (Qini, Holm-adjusted p = {v.p_holm?.toFixed(4)}).</>}
           </p>

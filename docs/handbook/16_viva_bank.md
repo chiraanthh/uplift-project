@@ -191,6 +191,9 @@ E-mail everyone, on both Hillstrom experiments. On Hillstrom B the best targeted
 **Q51. Why does blanket send win at ₹5?**
 Because an e-mail is cheap compared with what an extra visit is worth. Break-even cost for e-mailing everyone on Hillstrom B is ₹24.89 per e-mail, so at ₹5 nearly every e-mail still pays and cutting the list loses visits (source: reports/business_summary.md break-even table).
 
+**Q51b. E-mail is nearly free. When would a contact ever cost ₹10 to ₹45?**
+For plain e-mail it would not, so the practical advice there is to e-mail everyone. The range is a what-if for contacts with real extra cost per customer. It scales with the value of a visit: ₹10 to ₹45 is about 2% to 8% of ₹548. The experiment tested e-mail only, so using it for post or calls would need its own randomised test, and unsubscribes or annoyance are not measured.
+
 **Q52. What is the cost crossover?**
 The range of e-mail costs at which the best uplift plan beats *both* blanket send and naive's plan on test. Hillstrom B: ₹10 to ₹45, peak ₹50,369 per split at ₹26 with 29 of 30 splits ahead. Hillstrom A: only ₹41 to ₹46, peak ₹3,849 at ₹43 (16/30). Criteo visit: never (source: reports/tables/cost_crossover.csv, `src/simulate.py:crossover`).
 

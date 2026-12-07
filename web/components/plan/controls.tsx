@@ -91,10 +91,10 @@ export function Controls({ n, budget, setBudget, contacts, cost, setCost, costRa
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-[0.95rem] font-semibold">Cost per e-mail</legend>
+        <legend className="text-[0.95rem] font-semibold">All-in cost per contact</legend>
         <div className="grid grid-cols-[1fr_7rem] items-center gap-3">
           <Slider
-            aria-label="Cost per e-mail in rupees"
+            aria-label="All-in cost per contact in rupees"
             data-testid="cost-slider"
             min={costRange[0]}
             max={costRange[1]}
@@ -104,7 +104,7 @@ export function Controls({ n, budget, setBudget, contacts, cost, setCost, costRa
           />
           <NumberField id="cost" testId="cost-input" value={cost} min={0} step={0.5} prefix="₹" onCommit={setCost} />
         </div>
-        <p className="text-sm text-muted-foreground">Sending, design and list costs for one e-mail.</p>
+        <p className="text-sm text-muted-foreground">Plain e-mail costs very little to send. Higher values are a what-if for real extra cost per customer; the experiment tested e-mail only.</p>
       </fieldset>
 
       <fieldset className="space-y-3">
@@ -123,7 +123,7 @@ export function Controls({ n, budget, setBudget, contacts, cost, setCost, costRa
         </div>
         <p className="text-sm text-muted-foreground">{valueNote}</p>
       </fieldset>
-      <p className="text-sm text-muted-foreground">Current assumptions: {inrPrice(cost)} per e-mail, {inrPrice(value)} per visit.</p>
+      <p className="text-sm text-muted-foreground">Current assumptions: {inrPrice(cost)} per contact, {inrPrice(value)} per visit.</p>
     </div>
   );
 }
